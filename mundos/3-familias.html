@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo 3: La Aldea de los Afectos</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              'sans': ['Fredoka', 'sans-serif'],
+            },
+            colors: {
+              'brand-purple': '#6c5ce7', 'brand-pink': '#fd79a8', 'brand-blue': '#74b9ff',
+              'brand-green': '#00b894', 'brand-yellow': '#fdcb6e', 'brand-red': '#d63031',
+              'dark-bg': '#1e272e', 'dark-card': '#2d3436',
+            },
+            keyframes: {
+                celebrate: {
+                    '0%': { transform: 'scale(0.8)', opacity: '0' },
+                    '50%': { transform: 'scale(1.1)', opacity: '1' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                },
+                puff: {
+                    '0%': { transform: 'scale(0.5)', opacity: '0' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                }
+            },
+            animation: {
+                'celebrate': 'celebrate 0.5s ease-in-out forwards',
+                'puff': 'puff 0.3s ease-out forwards',
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/4a9d7dd5a1.js" crossorigin="anonymous"></script>
+
+    <style>
+        body { font-family: 'Fredoka', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        .character.dragging { opacity: 0.6; transform: scale(0.9); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        #house-container.drag-over { border-color: #fdcb6e; background-color: rgba(253, 203, 110, 0.1); }
+    </style>
+</head>
+<body class="bg-pink-50 text-gray-800 transition-colors duration-500 dark:bg-dark-bg dark:text-gray-200">
+
+    <div id="global-controls" class="fixed top-5 right-5 z-50 flex flex-col gap-3">
+        <div id="theme-toggler" title="Cambiar Tema" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-sun text-brand-yellow text-xl hidden dark:inline"></i>
+            <i class="fas fa-moon text-brand-purple text-xl inline dark:hidden"></i>
+        </div>
+        <div id="audio-toggler" title="Activar/Desactivar Audio" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-volume-up text-brand-green text-xl"></i>
+            <i class="fas fa-volume-off text-brand-red text-xl"></i>
+        </div>
+    </div>
+    <a href="../index.html" class="fixed top-5 left-5 z-50 flex items-center gap-2 px-4 py-2 bg-white dark:bg-dark-card rounded-full shadow-lg hover:scale-105 transition-transform">
+        <i class="fas fa-arrow-left"></i> Volver al Mapa
+    </a>
+
+    <main class="w-full min-h-screen flex flex-col items-center justify-center p-4 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-brand-pink mb-2">La Aldea de los Afectos</h1>
+        <p id="instructions" class="text-lg mb-8 max-w-2xl">Hay muchos tipos de familias, ¡y todas son especiales! Arrastra a los personajes a la casa para construir diferentes hogares llenos de amor.</p>
+        
+        <div class="flex flex-col lg:flex-row gap-8 w-full max-w-6xl items-center">
+            <div class="w-full lg:w-1/4 p-4 bg-white dark:bg-dark-card rounded-2xl shadow-lg">
+                <h3 class="text-xl font-bold mb-4">Personajes</h3>
+                <div id="characters-toolbox" class="grid grid-cols-2 gap-4">
+                    <div class="character" draggable="true" id="char-mom"><i class="fas fa-female text-4xl"></i><span class="text-sm">Mamá</span></div>
+                    <div class="character" draggable="true" id="char-dad"><i class="fas fa-male text-4xl"></i><span class="text-sm">Papá</span></div>
+                    <div class="character" draggable="true" id="char-kid"><i class="fas fa-child text-4xl"></i><span class="text-sm">Niño/a</span></div>
+                    <div class="character" draggable="true" id="char-grandma"><i class="fas fa-user-friends text-4xl"></i><span class="text-sm">Abuelos</span></div>
+                    <div class="character" draggable="true" id="char-dog"><i class="fas fa-dog text-4xl"></i><span class="text-sm">Mascota</span></div>
+                    <div class="character" draggable="true" id="char-cat"><i class="fas fa-cat text-4xl"></i><span class="text-sm">Mascota</span></div>
+                </div>
+            </div>
+
+            <div id="house-container" class="w-full lg:w-3/4 h-[450px] bg-sky-100 dark:bg-sky-900 rounded-2xl shadow-lg relative p-6 flex flex-col justify-center items-center border-4 border-dashed border-sky-300 dark:border-sky-700 transition-colors">
+                <div id="family-members" class="flex flex-wrap gap-4 justify-center items-center p-4">
+                    </div>
+                <div id="feedback-message" class="absolute bottom-4 text-xl font-bold text-brand-purple dark:text-brand-pink opacity-0 transition-opacity duration-500 text-center">
+                    <p>¡Qué familia tan maravillosa!</p>
+                    <p class="text-base font-normal">Lo que importa es el amor y el cuidado.</p>
+                </div>
+            </div>
+        </div>
+        <button id="reset-button" class="mt-6 px-6 py-3 bg-brand-red text-white font-bold rounded-full shadow-lg hover:scale-105 transition-transform"><i class="fas fa-undo mr-2"></i>Limpiar Casa</button>
+    </main>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- LÓGICA GLOBAL (Audio y Tema) ---
+        const audioToggler = document.getElementById('audio-toggler');
+        const themeToggler = document.getElementById('theme-toggler');
+        const htmlElement = document.documentElement;
+        let isAudioEnabled = localStorage.getItem('audioEnabled') !== 'false';
+
+        const updateAudioToggler = () => {
+            audioToggler.querySelector('.fa-volume-up').style.display = isAudioEnabled ? 'inline-block' : 'none';
+            audioToggler.querySelector('.fa-volume-off').style.display = isAudioEnabled ? 'none' : 'inline-block';
+        };
+
+        const updateThemeToggler = () => {
+            const isDark = htmlElement.classList.contains('dark');
+            themeToggler.querySelector('.fa-sun').style.display = isDark ? 'inline-block' : 'none';
+            themeToggler.querySelector('.fa-moon').style.display = isDark ? 'none' : 'inline-block';
+        };
+
+        audioToggler.addEventListener('click', () => {
+            isAudioEnabled = !isAudioEnabled;
+            localStorage.setItem('audioEnabled', isAudioEnabled);
+            updateAudioToggler();
+            if (!isAudioEnabled) window.speechSynthesis.cancel();
+        });
+
+        themeToggler.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.setItem('theme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+            updateThemeToggler();
+        });
+
+        const applyPreferences = () => {
+            if (localStorage.getItem('theme') === 'dark') {
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+            }
+            updateThemeToggler();
+            updateAudioToggler();
+        };
+
+        applyPreferences();
+        
+        function speakText(text) {
+            if (!isAudioEnabled || !text) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 1.2;
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        setTimeout(() => speakText(document.getElementById('instructions').textContent), 500);
+
+        // --- LÓGICA DEL JUEGO DE FAMILIAS ---
+        const characters = document.querySelectorAll('.character');
+        const house = document.getElementById('house-container');
+        const familyMembersContainer = document.getElementById('family-members');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const resetButton = document.getElementById('reset-button');
+        let familyMemberCount = 0;
+
+        characters.forEach(char => {
+            char.classList.add('w-24', 'h-24', 'rounded-full', 'flex', 'flex-col', 'items-center', 'justify-center', 'cursor-grab', 'bg-brand-yellow', 'text-gray-800', 'transition-transform', 'hover:scale-110', 'shadow-md');
+            char.addEventListener('dragstart', handleDragStart);
+            char.addEventListener('touchstart', handleTouchStart, { passive: false });
+        });
+
+        house.addEventListener('dragover', handleDragOver);
+        house.addEventListener('dragleave', handleDragLeave);
+        house.addEventListener('drop', handleDrop);
+
+        resetButton.addEventListener('click', () => {
+            familyMembersContainer.innerHTML = '';
+            familyMemberCount = 0;
+            feedbackMessage.classList.add('opacity-0');
+            speakText('La casa está lista para una nueva familia.');
+        });
+        
+        function handleDropAction(characterId) {
+            const originalCharacter = document.getElementById(characterId);
+            if (!originalCharacter) return;
+            
+            const newFamilyMember = originalCharacter.cloneNode(true);
+            newFamilyMember.classList.remove('cursor-grab', 'w-24', 'h-24');
+            newFamilyMember.classList.add('w-20', 'h-20', 'animate-puff');
+            familyMembersContainer.appendChild(newFamilyMember);
+            
+            familyMemberCount++;
+
+            if (familyMemberCount >= 2 && feedbackMessage.classList.contains('opacity-0')) {
+                feedbackMessage.classList.remove('opacity-0');
+                speakText('¡Qué familia tan maravillosa! Lo que importa es el amor y el cuidado.');
+            }
+        }
+        
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.id);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            house.classList.add('drag-over');
+        }
+
+        function handleDragLeave() {
+            house.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            house.classList.remove('drag-over');
+            const characterId = e.dataTransfer.getData('text/plain');
+            handleDropAction(characterId);
+        }
+
+        // --- LÓGICA TÁCTIL (MÓVIL) ---
+        let draggedItem = null;
+
+        function handleTouchStart(e) {
+            if (e.target.classList.contains('character')) {
+                e.preventDefault();
+                draggedItem = e.target;
+                
+                const clone = draggedItem.cloneNode(true);
+                clone.id = 'drag-clone';
+                clone.style.position = 'absolute';
+                clone.style.zIndex = '1000';
+                clone.style.pointerEvents = 'none';
+                document.body.appendChild(clone);
+                updateClonePosition(e.touches[0]);
+
+                document.addEventListener('touchmove', handleTouchMove, { passive: false });
+                document.addEventListener('touchend', handleTouchEnd);
+            }
+        }
+
+        function handleTouchMove(e) {
+            if (!draggedItem) return;
+            e.preventDefault();
+            updateClonePosition(e.touches[0]);
+        }
+        
+        function updateClonePosition(touch) {
+            const clone = document.getElementById('drag-clone');
+            if (clone) {
+                 clone.style.left = touch.pageX - clone.offsetWidth / 2 + 'px';
+                 clone.style.top = touch.pageY - clone.offsetHeight / 2 + 'px';
+            }
+        }
+
+        function handleTouchEnd(e) {
+            const clone = document.getElementById('drag-clone');
+            if (clone) clone.remove();
+            
+            if (!draggedItem) return;
+            
+            const touch = e.changedTouches[0];
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            
+            if (house.contains(dropTarget)) {
+                handleDropAction(draggedItem.id);
+            }
+            
+            draggedItem = null;
+            document.removeEventListener('touchmove', handleTouchMove);
+            document.removeEventListener('touchend', handleTouchEnd);
+        }
+    });
+    </script>
+</body>
+</html>

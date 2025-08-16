@@ -1,0 +1,12 @@
+{
+  "name": "aventura-educativa",
+  "version": "1.0.0",
+  "description": "Una aventura interactiva sobre educación sexual para niños.",
+  "scripts": {
+    "build": "tailwindcss -i ./src/input.css -o ./public/output.css",
+    "watch": "tailwindcss -i ./src/input.css -o ./public/output.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.4"
+  }
+}

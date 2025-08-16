@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo 5: El Escudo Protector</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              'sans': ['Fredoka', 'sans-serif'],
+            },
+            colors: {
+              'brand-purple': '#6c5ce7', 'brand-pink': '#fd79a8', 'brand-blue': '#74b9ff',
+              'brand-green': '#00b894', 'brand-yellow': '#fdcb6e', 'brand-red': '#d63031',
+              'dark-bg': '#1e272e', 'dark-card': '#2d3436',
+            },
+            keyframes: {
+                shake: {
+                    '0%, 100%': { transform: 'translateX(0)' },
+                    '25%': { transform: 'translateX(-5px)' },
+                    '75%': { transform: 'translateX(5px)' },
+                },
+                celebrate: {
+                    '0%': { transform: 'scale(0.8)', opacity: '0' },
+                    '50%': { transform: 'scale(1.1)', opacity: '1' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                },
+                popIn: {
+                    '0%': { transform: 'scale(0.5)', opacity: '0' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                }
+            },
+            animation: {
+                'shake': 'shake 0.3s ease-in-out',
+                'celebrate': 'celebrate 0.5s ease-in-out forwards',
+                'pop-in': 'popIn 0.3s ease-out forwards',
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/4a9d7dd5a1.js" crossorigin="anonymous"></script>
+
+    <style>
+        body { font-family: 'Fredoka', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        .secret.dragging { opacity: 0.6; transform: scale(0.9) rotate(3deg); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .chest.drag-over { border-color: #fdcb6e; background-color: rgba(253, 203, 110, 0.1); transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-yellow-50 text-gray-800 transition-colors duration-500 dark:bg-dark-bg dark:text-gray-200">
+
+    <div id="global-controls" class="fixed top-5 right-5 z-50 flex flex-col gap-3">
+        <div id="theme-toggler" title="Cambiar Tema" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-sun text-brand-yellow text-xl hidden dark:inline"></i>
+            <i class="fas fa-moon text-brand-purple text-xl inline dark:hidden"></i>
+        </div>
+        <div id="audio-toggler" title="Activar/Desactivar Audio" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-volume-up text-brand-green text-xl"></i>
+            <i class="fas fa-volume-off text-brand-red text-xl"></i>
+        </div>
+    </div>
+    <a href="../index.html" class="fixed top-5 left-5 z-50 flex items-center gap-2 px-4 py-2 bg-white dark:bg-dark-card rounded-full shadow-lg hover:scale-105 transition-transform">
+        <i class="fas fa-arrow-left"></i> Volver al Mapa
+    </a>
+
+    <main class="w-full min-h-screen flex flex-col items-center justify-center p-4 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-brand-yellow mb-2">El Escudo Protector</h1>
+        <p id="instructions" class="text-lg mb-8 max-w-2xl">¡Tu seguridad es un superpoder! Ayúdanos a clasificar estos secretos. Arrástralos al cofre correcto.</p>
+
+        <div id="game-container" class="w-full max-w-5xl">
+            <div id="secrets-container" class="flex flex-wrap justify-center gap-4 mb-8 min-h-[100px] p-4 bg-white/50 dark:bg-dark-card/50 rounded-xl">
+                </div>
+
+            <div class="flex flex-col md:flex-row gap-8">
+                <div id="cofre-bueno" class="chest">
+                    <i class="fas fa-gifts text-5xl mb-2"></i>
+                    <h3 class="text-2xl font-bold">Secretos Divertidos</h3>
+                    <p>(Los que nos hacen sentir felices)</p>
+                </div>
+                <div id="cofre-incomodo" class="chest">
+                    <i class="fas fa-user-shield text-5xl mb-2"></i>
+                    <h3 class="text-2xl font-bold">Secretos que Cuento</h3>
+                    <p>(A un adulto de confianza)</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="completion-screen" class="hidden w-full max-w-5xl flex-col items-center justify-center text-center animate-celebrate">
+            <div class="text-7xl mb-4">🛡️</div>
+            <h2 class="text-4xl font-bold text-brand-green">¡Misión Cumplida, Protector/a!</h2>
+            <p class="text-xl mt-4 max-w-3xl">¡Excelente trabajo! Sabes que los secretos que te hacen sentir mal, raro/a o con miedo, nunca debes guardarlos. <br class="hidden md:block"> Cuéntaselos siempre a un adulto de confianza como:</p>
+            
+            <div id="trusted-adults-gallery" class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8">
+                <div class="adult-card"><i class="fas fa-home"></i><span>Mamá o Papá</span></div>
+                <div class="adult-card"><i class="fas fa-chalkboard-teacher"></i><span>Un/a Maestro/a</span></div>
+                <div class="adult-card"><i class="fas fa-user-md"></i><span>Un/a Doctor/a</span></div>
+                <div class="adult-card"><i class="fas fa-users"></i><span>Tíos o Abuelos</span></div>
+            </div>
+
+            <button id="reset-button" class="mt-8 px-6 py-3 bg-brand-pink text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"><i class="fas fa-undo mr-2"></i>Jugar de Nuevo</button>
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- LÓGICA GLOBAL (Audio y Tema) ---
+        const audioToggler = document.getElementById('audio-toggler');
+        const themeToggler = document.getElementById('theme-toggler');
+        const htmlElement = document.documentElement;
+        let isAudioEnabled = localStorage.getItem('audioEnabled') !== 'false';
+
+        const updateAudioToggler = () => {
+            audioToggler.querySelector('.fa-volume-up').style.display = isAudioEnabled ? 'inline-block' : 'none';
+            audioToggler.querySelector('.fa-volume-off').style.display = isAudioEnabled ? 'none' : 'inline-block';
+        };
+
+        const updateThemeToggler = () => {
+            const isDark = htmlElement.classList.contains('dark');
+            themeToggler.querySelector('.fa-sun').style.display = isDark ? 'inline-block' : 'none';
+            themeToggler.querySelector('.fa-moon').style.display = isDark ? 'none' : 'inline-block';
+        };
+
+        audioToggler.addEventListener('click', () => {
+            isAudioEnabled = !isAudioEnabled;
+            localStorage.setItem('audioEnabled', isAudioEnabled);
+            updateAudioToggler();
+            if (!isAudioEnabled) window.speechSynthesis.cancel();
+        });
+
+        themeToggler.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.setItem('theme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+            updateThemeToggler();
+        });
+
+        const applyPreferences = () => {
+            if (localStorage.getItem('theme') === 'dark') {
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+            }
+            updateThemeToggler();
+            updateAudioToggler();
+        };
+
+        applyPreferences();
+        
+        function speakText(text) {
+            if (!isAudioEnabled || !text) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 1.2;
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        setTimeout(() => speakText(document.getElementById('instructions').textContent), 500);
+
+        // --- LÓGICA DEL JUEGO DE SEGURIDAD ---
+        const gameContainer = document.getElementById('game-container');
+        const secretsContainer = document.getElementById('secrets-container');
+        const completionScreen = document.getElementById('completion-screen');
+        const resetButton = document.getElementById('reset-button');
+
+        const allSecrets = [
+            { text: 'Una fiesta sorpresa para un amigo.', type: 'bueno' },
+            { text: 'Alguien te pidió ver fotos que te hicieron sentir raro/a.', type: 'incomodo' },
+            { text: 'El regalo que vas a darle a tu mamá.', type: 'bueno' },
+            { text: 'Un adulto te dijo que no le cuentes a nadie un "juego" que no te gustó.', type: 'incomodo' },
+            { text: 'El escondite secreto de tu club de amigos.', type: 'bueno' },
+            { text: 'Un desconocido en internet te pidió una foto tuya.', type: 'incomodo' }
+        ];
+
+        let secretsToSort = 0;
+
+        function startGame() {
+            gameContainer.classList.remove('hidden');
+            completionScreen.classList.add('hidden');
+            secretsContainer.innerHTML = '';
+
+            shuffleArray(allSecrets);
+            secretsToSort = allSecrets.length;
+
+            allSecrets.forEach((secret, index) => {
+                const secretEl = document.createElement('div');
+                secretEl.id = `secret-${index}`;
+                secretEl.className = 'secret p-4 bg-orange-100 dark:bg-orange-800 rounded-lg shadow cursor-grab font-semibold animate-pop-in';
+                secretEl.setAttribute('draggable', 'true');
+                secretEl.dataset.type = secret.type;
+                secretEl.textContent = secret.text;
+                secretsContainer.appendChild(secretEl);
+            });
+            
+            setupDragAndDrop();
+        }
+        
+        function setupDragAndDrop() {
+            const secrets = document.querySelectorAll('.secret');
+            const chests = document.querySelectorAll('.chest');
+            
+            secrets.forEach(secret => {
+                secret.addEventListener('dragstart', handleDragStart);
+                secret.addEventListener('touchstart', handleTouchStart, { passive: false });
+            });
+
+            chests.forEach(chest => {
+                chest.classList.add('w-full', 'p-6', 'rounded-2xl', 'shadow-lg', 'flex', 'flex-col', 'items-center', 'justify-center', 'min-h-[200px]', 'transition-all', 'border-4', 'border-dashed');
+                document.getElementById('cofre-bueno').classList.add('bg-green-100', 'dark:bg-green-900', 'text-green-800', 'dark:text-green-200', 'border-green-300', 'dark:border-green-700');
+                document.getElementById('cofre-incomodo').classList.add('bg-purple-100', 'dark:bg-purple-900', 'text-purple-800', 'dark:text-purple-200', 'border-purple-300', 'dark:border-purple-700');
+
+                chest.addEventListener('dragover', handleDragOver);
+                chest.addEventListener('dragleave', handleDragLeave);
+                chest.addEventListener('drop', handleDrop);
+            });
+
+            document.querySelectorAll('.adult-card').forEach(card => {
+                card.classList.add('p-4', 'bg-white', 'dark:bg-dark-card', 'rounded-xl', 'shadow-md', 'flex', 'flex-col', 'items-center', 'gap-2', 'text-lg', 'font-semibold');
+                card.querySelector('i').classList.add('text-4xl', 'text-brand-blue');
+            });
+        }
+        
+        function checkCompletion() {
+            if (secretsToSort === 0) {
+                setTimeout(() => {
+                    gameContainer.classList.add('hidden');
+                    completionScreen.classList.remove('hidden');
+                    speakText(completionScreen.querySelector('h2').textContent + " " + completionScreen.querySelector('p').textContent);
+                }, 500);
+            }
+        }
+        
+        function onCorrectDrop(draggable, chest) {
+            draggable.classList.add('hidden');
+            chest.classList.add('animate-bounce');
+            setTimeout(() => chest.classList.remove('animate-bounce'), 500);
+            
+            let feedback = draggable.dataset.type === 'bueno'
+                ? '¡Correcto! Es un secreto divertido y seguro.'
+                : '¡Muy bien! Los secretos que te hacen sentir mal se cuentan a un adulto de confianza.';
+            speakText(feedback);
+            
+            secretsToSort--;
+            checkCompletion();
+        }
+
+        function onIncorrectDrop(draggable) {
+            draggable.classList.add('animate-shake');
+            speakText('Piénsalo de nuevo. ¿Ese secreto te hace sentir feliz o un poco raro?');
+            setTimeout(() => draggable.classList.remove('animate-shake'), 300);
+        }
+        
+        // La lógica de drag & drop (incluyendo la táctil) es compleja y se puede reutilizar
+        // Aquí una versión simplificada pero funcional para este juego
+        let draggedItem = null;
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.id);
+            setTimeout(() => e.target.classList.add('opacity-50'), 0);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            const secretId = e.dataTransfer.getData('text/plain');
+            const secret = document.getElementById(secretId);
+            const chestType = e.currentTarget.id.split('-')[1];
+
+            if (secret && secret.dataset.type === chestType) {
+                onCorrectDrop(secret, e.currentTarget);
+            } else if (secret) {
+                onIncorrectDrop(secret);
+            }
+        }
+        
+        // --- Touch Logic ---
+        function handleTouchStart(e) {
+            if(e.target.classList.contains('secret')) {
+                e.preventDefault();
+                draggedItem = e.target;
+                const clone = draggedItem.cloneNode(true);
+                clone.id = 'drag-clone';
+                Object.assign(clone.style, { position: 'absolute', zIndex: 1000, pointerEvents: 'none', opacity: 0.8 });
+                document.body.appendChild(clone);
+                updateClonePosition(e.touches[0]);
+                document.addEventListener('touchmove', handleTouchMove, { passive: false });
+                document.addEventListener('touchend', handleTouchEnd);
+            }
+        }
+        function handleTouchMove(e) {
+            if (!draggedItem) return;
+            e.preventDefault();
+            updateClonePosition(e.touches[0]);
+        }
+        function updateClonePosition(touch) {
+            const clone = document.getElementById('drag-clone');
+            if (clone) {
+                 clone.style.left = `${touch.pageX - clone.offsetWidth / 2}px`;
+                 clone.style.top = `${touch.pageY - clone.offsetHeight / 2}px`;
+            }
+        }
+        function handleTouchEnd(e) {
+            const clone = document.getElementById('drag-clone');
+            if (clone) clone.remove();
+            if (!draggedItem) return;
+            
+            const touch = e.changedTouches[0];
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            const chest = dropTarget ? dropTarget.closest('.chest') : null;
+
+            if (chest) {
+                const chestType = chest.id.split('-')[1];
+                if (draggedItem.dataset.type === chestType) {
+                    onCorrectDrop(draggedItem, chest);
+                } else {
+                    onIncorrectDrop(draggedItem);
+                }
+            }
+            draggedItem = null;
+            document.removeEventListener('touchmove', handleTouchMove);
+            document.removeEventListener('touchend', handleTouchEnd);
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        resetButton.addEventListener('click', startGame);
+
+        startGame();
+    });
+    </script>
+</body>
+</html>

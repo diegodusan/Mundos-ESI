@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo 2: El Volcán de las Emociones</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              'sans': ['Fredoka', 'sans-serif'],
+            },
+            colors: {
+              'brand-purple': '#6c5ce7', 'brand-pink': '#fd79a8', 'brand-blue': '#74b9ff',
+              'brand-green': '#00b894', 'brand-yellow': '#fdcb6e', 'brand-red': '#d63031',
+              'dark-bg': '#1e272e', 'dark-card': '#2d3436',
+            },
+            keyframes: {
+                shake: {
+                    '0%, 100%': { transform: 'translateX(0)' },
+                    '25%': { transform: 'translateX(-5px)' },
+                    '75%': { transform: 'translateX(5px)' },
+                },
+                celebrate: {
+                    '0%': { transform: 'scale(0.8)', opacity: '0' },
+                    '50%': { transform: 'scale(1.1)', opacity: '1' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                },
+                puff: {
+                    '0%': { transform: 'scale(0.5)', opacity: '0' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                }
+            },
+            animation: {
+                'shake': 'shake 0.3s ease-in-out',
+                'celebrate': 'celebrate 0.5s ease-in-out forwards',
+                'puff': 'puff 0.5s ease-out forwards',
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/4a9d7dd5a1.js" crossorigin="anonymous"></script>
+
+    <style>
+        body { font-family: 'Fredoka', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    </style>
+</head>
+<body class="bg-red-50 text-gray-800 transition-colors duration-500 dark:bg-dark-bg dark:text-gray-200">
+
+    <div id="global-controls" class="fixed top-5 right-5 z-50 flex flex-col gap-3">
+        <div id="theme-toggler" title="Cambiar Tema" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-sun text-brand-yellow text-xl hidden dark:inline"></i>
+            <i class="fas fa-moon text-brand-purple text-xl inline dark:hidden"></i>
+        </div>
+        <div id="audio-toggler" title="Activar/Desactivar Audio" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-volume-up text-brand-green text-xl"></i>
+            <i class="fas fa-volume-off text-brand-red text-xl"></i>
+        </div>
+    </div>
+    <a href="../index.html" class="fixed top-5 left-5 z-50 flex items-center gap-2 px-4 py-2 bg-white dark:bg-dark-card rounded-full shadow-lg hover:scale-105 transition-transform">
+        <i class="fas fa-arrow-left"></i> Volver al Mapa
+    </a>
+
+    <main class="w-full min-h-screen flex flex-col items-center justify-center p-4 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-brand-red mb-2">El Volcán de las Emociones</h1>
+        <p id="instructions" class="text-lg mb-4 max-w-2xl">A veces nuestras emociones burbujean. ¡Aprendamos a reconocerlas! Lee la situación y elige la emoción correcta.</p>
+        
+        <div id="game-container" class="w-full max-w-2xl p-6 bg-white dark:bg-dark-card rounded-2xl shadow-lg relative">
+            
+            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 mb-4">
+                <div id="progress-bar" class="bg-brand-yellow h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <div class="relative flex justify-center">
+                <div id="scenario-box" class="absolute -top-16 w-11/12 p-4 bg-gray-100 dark:bg-gray-600 rounded-lg shadow-inner text-xl font-medium min-h-[96px] flex items-center justify-center">
+                    Cargando situación...
+                </div>
+                <svg viewBox="0 0 300 200" class="w-64">
+                    <path d="M 50 200 L 120 50 H 180 L 250 200 Z" class="fill-yellow-800/80 dark:fill-yellow-900/80"/>
+                    <path d="M 0 200 H 300 V 210 H 0 Z" class="fill-green-600 dark:fill-green-800"/>
+                    <path id="lava" d="M 120 200 H 180 V 200 H 120 Z" class="fill-red-600 transition-all duration-1000"/>
+                </svg>
+            </div>
+            
+            <div id="emotions-container" class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                </div>
+
+            <div id="feedback-box" class="mt-4 h-10 font-bold text-xl transition-all"></div>
+            
+            <div id="completion-screen" class="absolute inset-0 bg-black/80 rounded-2xl flex-col items-center justify-center text-3xl font-bold text-brand-yellow hidden animate-celebrate">
+                <p>¡FELICIDADES!</p>
+                <p class="text-xl text-white mt-2">¡Eres un maestro/a de las emociones!</p>
+                <button id="reset-button" class="mt-6 px-6 py-3 bg-brand-pink text-white text-lg font-bold rounded-full shadow-lg hover:scale-105 transition-transform"><i class="fas fa-undo mr-2"></i>Jugar de Nuevo</button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- LÓGICA GLOBAL (Audio y Tema) ---
+        const audioToggler = document.getElementById('audio-toggler');
+        const themeToggler = document.getElementById('theme-toggler');
+        const htmlElement = document.documentElement;
+        let isAudioEnabled = localStorage.getItem('audioEnabled') !== 'false';
+
+        const updateAudioToggler = () => {
+            audioToggler.querySelector('.fa-volume-up').style.display = isAudioEnabled ? 'inline-block' : 'none';
+            audioToggler.querySelector('.fa-volume-off').style.display = isAudioEnabled ? 'none' : 'inline-block';
+        };
+
+        const updateThemeToggler = () => {
+            const isDark = htmlElement.classList.contains('dark');
+            themeToggler.querySelector('.fa-sun').style.display = isDark ? 'inline-block' : 'none';
+            themeToggler.querySelector('.fa-moon').style.display = isDark ? 'none' : 'inline-block';
+        };
+
+        audioToggler.addEventListener('click', () => {
+            isAudioEnabled = !isAudioEnabled;
+            localStorage.setItem('audioEnabled', isAudioEnabled);
+            updateAudioToggler();
+            if (!isAudioEnabled) window.speechSynthesis.cancel();
+        });
+
+        themeToggler.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.setItem('theme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+            updateThemeToggler();
+        });
+
+        const applyPreferences = () => {
+            if (localStorage.getItem('theme') === 'dark') {
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+            }
+            updateThemeToggler();
+            updateAudioToggler();
+        };
+
+        applyPreferences();
+        
+        function speakText(text) {
+            if (!isAudioEnabled || !text) return;
+            window.speechSynthesis.cancel();
+            // CORRECCIÓN FINAL Y VERIFICADA: SpeechSynthesisUtterance
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 1.2;
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        setTimeout(() => speakText(document.getElementById('instructions').textContent), 500);
+
+        // --- LÓGICA DEL JUEGO DE EMOCIONES ---
+        const gameContainer = document.getElementById('game-container');
+        const scenarioBox = document.getElementById('scenario-box');
+        const emotionsContainer = document.getElementById('emotions-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const progressBar = document.getElementById('progress-bar');
+        const lava = document.getElementById('lava');
+        const completionScreen = document.getElementById('completion-screen');
+        const resetButton = document.getElementById('reset-button');
+
+        const emotions = {
+            alegria: { emoji: '😄', text: 'Alegría', color: 'bg-yellow-400 dark:bg-yellow-500' },
+            tristeza: { emoji: '😢', text: 'Tristeza', color: 'bg-blue-400 dark:bg-blue-500' },
+            enojo: { emoji: '😠', text: 'Enojo', color: 'bg-red-500 dark:bg-red-600' },
+            miedo: { emoji: '😨', text: 'Miedo', color: 'bg-purple-400 dark:bg-purple-500' },
+        };
+
+        const scenarios = [
+            { text: '¡Te invitan a la fiesta de cumpleaños de tu mejor amigo/a!', emotion: 'alegria' },
+            { text: 'Se te cae tu helado favorito al suelo.', emotion: 'tristeza' },
+            { text: 'Un compañero te quita el lápiz sin preguntar.', emotion: 'enojo' },
+            { text: 'Estás solo/a en tu cuarto y se va la luz.', emotion: 'miedo' },
+            { text: '¡Aprendes a andar en bicicleta sin rueditas!', emotion: 'alegria' },
+            { text: 'Ves una película triste sobre un perrito perdido.', emotion: 'tristeza' },
+        ];
+
+        let currentScenarios = [];
+        let currentScenarioIndex = 0;
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startGame() {
+            currentScenarioIndex = 0;
+            currentScenarios = [...scenarios];
+            shuffleArray(currentScenarios);
+            completionScreen.classList.add('hidden');
+            completionScreen.classList.remove('flex');
+            feedbackBox.textContent = '';
+            emotionsContainer.classList.remove('pointer-events-none');
+            updateProgressBar();
+            updateLava();
+            loadScenario();
+        }
+
+        function loadScenario() {
+            if (currentScenarioIndex >= currentScenarios.length) {
+                completionScreen.classList.remove('hidden');
+                completionScreen.classList.add('flex');
+                speakText("¡Felicidades! ¡Eres un maestro o maestra de las emociones!");
+                return;
+            }
+            const scenario = currentScenarios[currentScenarioIndex];
+            scenarioBox.textContent = scenario.text;
+            scenarioBox.classList.remove('animate-puff');
+            void scenarioBox.offsetWidth; // Trigger reflow
+            scenarioBox.classList.add('animate-puff');
+            speakText(scenario.text);
+        }
+
+        function createEmotionButtons() {
+            emotionsContainer.innerHTML = '';
+            for (const key in emotions) {
+                const emotion = emotions[key];
+                const button = document.createElement('button');
+                button.className = `p-4 rounded-lg text-white font-bold flex flex-col items-center gap-2 transform transition-transform hover:scale-105 active:scale-95 ${emotion.color}`;
+                button.innerHTML = `<span class="text-4xl">${emotion.emoji}</span><span>${emotion.text}</span>`;
+                button.onclick = () => checkAnswer(key, button);
+                emotionsContainer.appendChild(button);
+            }
+        }
+        
+        function updateProgressBar() {
+            const percentage = (currentScenarioIndex / currentScenarios.length) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        function updateLava() {
+            const lavaHeight = (currentScenarioIndex / currentScenarios.length) * 150; // 150 es la altura visible de la lava
+            lava.setAttribute('d', `M 120 200 H 180 V ${200 - lavaHeight} H 120 Z`);
+        }
+
+        function checkAnswer(selectedEmotion, button) {
+            const correctEmotion = currentScenarios[currentScenarioIndex].emotion;
+            
+            emotionsContainer.classList.add('pointer-events-none'); // Disable buttons temporarily
+
+            if (selectedEmotion === correctEmotion) {
+                feedbackBox.textContent = '¡Correcto!';
+                feedbackBox.className = 'mt-4 h-10 font-bold text-xl text-brand-green';
+                button.classList.add('animate-bounce');
+                speakText('¡Correcto!');
+                
+                currentScenarioIndex++;
+                
+                setTimeout(() => {
+                    updateProgressBar();
+                    updateLava();
+                    button.classList.remove('animate-bounce');
+                    feedbackBox.textContent = '';
+                    emotionsContainer.classList.remove('pointer-events-none');
+                    loadScenario();
+                }, 1500);
+
+            } else {
+                feedbackBox.textContent = 'Inténtalo de nuevo.';
+                feedbackBox.className = 'mt-4 h-10 font-bold text-xl text-brand-red';
+                button.classList.add('animate-shake');
+                speakText('Inténtalo de nuevo.');
+                
+                setTimeout(() => {
+                    button.classList.remove('animate-shake');
+                    feedbackBox.textContent = '';
+                    emotionsContainer.classList.remove('pointer-events-none');
+                }, 1500);
+            }
+        }
+        
+        resetButton.addEventListener('click', startGame);
+
+        // Iniciar el juego por primera vez
+        createEmotionButtons();
+        startGame();
+    });
+    </script>
+</body>
+</html>

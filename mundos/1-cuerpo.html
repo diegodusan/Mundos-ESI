@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo 1: El Templo de mi Cuerpo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              'sans': ['Fredoka', 'sans-serif'],
+            },
+            colors: {
+              'brand-purple': '#6c5ce7', 'brand-pink': '#fd79a8', 'brand-blue': '#74b9ff',
+              'brand-green': '#00b894', 'brand-yellow': '#fdcb6e', 'brand-red': '#d63031',
+              'dark-bg': '#1e272e', 'dark-card': '#2d3436',
+            },
+            keyframes: {
+                shake: {
+                    '0%, 100%': { transform: 'translateX(0)' },
+                    '25%': { transform: 'translateX(-5px)' },
+                    '75%': { transform: 'translateX(5px)' },
+                },
+                celebrate: {
+                    '0%': { transform: 'scale(0.8)', opacity: '0' },
+                    '50%': { transform: 'scale(1.1)', opacity: '1' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                },
+                pulseTarget: {
+                    '0%, 100%': { opacity: 0.6 },
+                    '50%': { opacity: 1 },
+                }
+            },
+            animation: {
+                'shake': 'shake 0.3s ease-in-out',
+                'celebrate': 'celebrate 0.5s ease-in-out forwards',
+                'pulse-target': 'pulseTarget 2s ease-in-out infinite',
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/4a9d7dd5a1.js" crossorigin="anonymous"></script>
+
+    <style>
+        /* Estilos base personalizados */
+        body { font-family: 'Fredoka', sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        .label.dragging { opacity: 0.6; transform: scale(0.9); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .target-zone.drag-over { fill: rgba(253, 203, 110, 0.4) !important; } /* Aumenta la visibilidad al arrastrar */
+        .target-zone { cursor: pointer; transition: fill 0.2s ease-in-out; }
+    </style>
+</head>
+<body class="bg-sky-50 text-gray-800 transition-colors duration-500 dark:bg-dark-bg dark:text-gray-200">
+
+    <div id="global-controls" class="fixed top-5 right-5 z-50 flex flex-col gap-3">
+        <div id="theme-toggler" title="Cambiar Tema" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-sun text-brand-yellow text-xl hidden dark:inline"></i>
+            <i class="fas fa-moon text-brand-purple text-xl inline dark:hidden"></i>
+        </div>
+        <div id="audio-toggler" title="Activar/Desactivar Audio" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-volume-up text-brand-green text-xl"></i>
+            <i class="fas fa-volume-off text-brand-red text-xl"></i>
+        </div>
+    </div>
+    <a href="../index.html" class="fixed top-5 left-5 z-50 flex items-center gap-2 px-4 py-2 bg-white dark:bg-dark-card rounded-full shadow-lg hover:scale-105 transition-transform">
+        <i class="fas fa-arrow-left"></i> Volver al Mapa
+    </a>
+
+    <main class="w-full min-h-screen flex flex-col items-center justify-center p-4 pt-24 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold text-brand-green mb-2">El Templo de mi Cuerpo</h1>
+        <p id="instructions" class="text-lg mb-6 max-w-2xl">¡Tu cuerpo es increíble! Es fuerte, inteligente y único. Arrastra cada etiqueta a la zona que parpadea.</p>
+
+        <div class="flex flex-col lg:flex-row gap-8 w-full max-w-6xl">
+            <div id="labels-container" class="w-full lg:w-1/3 p-4 bg-white dark:bg-dark-card rounded-2xl shadow-lg flex flex-wrap justify-center content-start gap-3">
+                <div id="label-cabeza" data-target="target-cabeza" draggable="true" class="label"><i class="fas fa-brain mr-2"></i>Cabeza</div>
+                <div id="label-brazo-izquierdo" data-target="target-brazo-izquierdo" draggable="true" class="label"><i class="fas fa-hand-paper mr-2"></i>Brazo Izquierdo</div>
+                <div id="label-brazo-derecho" data-target="target-brazo-derecho" draggable="true" class="label"><i class="fas fa-hand-paper mr-2"></i>Brazo Derecho</div>
+                <div id="label-pecho" data-target="target-pecho" draggable="true" class="label"><i class="fas fa-heart mr-2"></i>Pecho</div>
+                <div id="label-pierna-izquierda" data-target="target-pierna-izquierda" draggable="true" class="label"><i class="fas fa-shoe-prints mr-2"></i>Pierna Izquierda</div>
+                <div id="label-pierna-derecha" data-target="target-pierna-derecha" draggable="true" class="label"><i class="fas fa-shoe-prints mr-2"></i>Pierna Derecha</div>
+                <div id="label-vulva" data-target="target-vulva" draggable="true" class="label"><i class="fas fa-venus mr-2"></i>Vulva</div>
+                <div id="label-pene" data-target="target-pene" draggable="true" class="label"><i class="fas fa-mars mr-2"></i>Pene</div>
+            </div>
+
+            <div class="w-full lg:w-2/3 h-[550px] bg-white dark:bg-dark-card rounded-2xl shadow-lg relative p-4 flex justify-center items-center">
+                <svg viewBox="0 0 300 600" class="max-h-[530px]">
+                    <circle id="target-cabeza" cx="150" cy="80" r="50" class="target-zone"/>
+                    <rect id="target-pecho" x="100" y="140" width="100" height="150" class="target-zone"/>
+                    <rect id="target-brazo-izquierdo" x="40" y="150" width="40" height="120" class="target-zone"/>
+                    <rect id="target-brazo-derecho" x="220" y="150" width="40" height="120" class="target-zone"/>
+                    <rect id="target-pierna-izquierda" x="90" y="300" width="40" height="230" class="target-zone"/>
+                    <rect id="target-pierna-derecha" x="170" y="300" width="40" height="230" class="target-zone"/>
+                    <rect id="target-vulva" x="130" y="290" width="40" height="20" class="target-zone"/>
+                    <rect id="target-pene" x="130" y="290" width="40" height="30" class="target-zone"/>
+                </svg>
+                <div id="completion-message" class="absolute inset-0 bg-black/70 rounded-2xl flex-col items-center justify-center text-3xl font-bold text-brand-yellow hidden">
+                    <p>¡FANTÁSTICO!</p>
+                    <p>¡Conoces todas las partes!</p>
+                </div>
+            </div>
+        </div>
+        <button id="reset-button" class="mt-6 px-6 py-3 bg-brand-pink text-white font-bold rounded-full shadow-lg hover:scale-105 transition-transform"><i class="fas fa-undo mr-2"></i>Jugar de Nuevo</button>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- LÓGICA GLOBAL (Audio y Tema) ---
+        const audioToggler = document.getElementById('audio-toggler');
+        const themeToggler = document.getElementById('theme-toggler');
+        const htmlElement = document.documentElement;
+        let isAudioEnabled = localStorage.getItem('audioEnabled') !== 'false';
+
+        const updateAudioToggler = () => {
+            audioToggler.querySelector('.fa-volume-up').style.display = isAudioEnabled ? 'inline-block' : 'none';
+            audioToggler.querySelector('.fa-volume-off').style.display = isAudioEnabled ? 'none' : 'inline-block';
+        };
+
+        const updateThemeToggler = () => {
+            const isDark = htmlElement.classList.contains('dark');
+            themeToggler.querySelector('.fa-sun').style.display = isDark ? 'inline-block' : 'none';
+            themeToggler.querySelector('.fa-moon').style.display = isDark ? 'none' : 'inline-block';
+        };
+
+        audioToggler.addEventListener('click', () => {
+            isAudioEnabled = !isAudioEnabled;
+            localStorage.setItem('audioEnabled', isAudioEnabled);
+            updateAudioToggler();
+            if (!isAudioEnabled) window.speechSynthesis.cancel();
+        });
+
+        themeToggler.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.setItem('theme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+            updateThemeToggler();
+        });
+
+        const applyPreferences = () => {
+            if (localStorage.getItem('theme') === 'dark') {
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+            }
+            updateThemeToggler();
+            updateAudioToggler();
+        };
+
+        applyPreferences();
+        
+        function speakText(text) {
+            if (!isAudioEnabled) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'es-ES';
+            utterance.rate = 1.2;
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        setTimeout(() => speakText(document.getElementById('instructions').textContent), 500);
+
+        // --- LÓGICA DEL JUEGO DEL CUERPO ---
+        const labelsContainer = document.getElementById('labels-container');
+        const completionMessage = document.getElementById('completion-message');
+        const resetButton = document.getElementById('reset-button');
+        let correctPlacements = 0;
+        
+        const initialLabelsHTML = labelsContainer.innerHTML;
+
+        function checkCompletion() {
+            const totalLabels = document.querySelectorAll('#labels-container .label').length;
+            if (correctPlacements === totalLabels) {
+                completionMessage.classList.remove('hidden');
+                completionMessage.classList.add('flex', 'animate-celebrate');
+                speakText("¡Fantástico! ¡Conoces todas las partes!");
+            }
+        }
+
+        function setupDragAndDrop() {
+            const labels = document.querySelectorAll('.label');
+            const targets = document.querySelectorAll('.target-zone');
+
+            labels.forEach(label => {
+                label.classList.add('cursor-grab', 'bg-sky-200', 'dark:bg-sky-700', 'p-3', 'rounded-full', 'font-semibold', 'transition-all', 'flex', 'items-center', 'shadow-md');
+                label.addEventListener('dragstart', handleDragStart);
+                label.addEventListener('dragend', handleDragEnd);
+                label.addEventListener('touchstart', handleTouchStart, { passive: false });
+            });
+
+            targets.forEach(target => {
+                target.classList.add('fill-yellow-100', 'dark:fill-yellow-700', 'stroke-2', 'stroke-yellow-300', 'dark:stroke-yellow-500', 'animate-pulse-target');
+                target.addEventListener('dragover', handleDragOver);
+                target.addEventListener('dragleave', handleDragLeave);
+                target.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.id);
+            setTimeout(() => e.target.classList.add('dragging'), 0);
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            if (e.target.classList.contains('target-zone')) {
+                e.target.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            if (e.target.classList.contains('target-zone')) {
+                e.target.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            const id = e.dataTransfer.getData('text/plain');
+            const draggable = document.getElementById(id);
+            
+            if (draggable && draggable.dataset.target === e.target.id) {
+                onCorrectDrop(draggable, e.target);
+            } else if (draggable) {
+                onIncorrectDrop(draggable);
+            }
+        }
+        
+        function onCorrectDrop(draggable, target) {
+            target.classList.add('fill-brand-green/50', 'pointer-events-none');
+            target.classList.remove('animate-pulse-target');
+            draggable.classList.add('bg-brand-green', 'text-white', 'opacity-70', 'cursor-not-allowed', 'pointer-events-none');
+            draggable.setAttribute('draggable', 'false');
+            speakText(`¡Correcto! ${draggable.textContent}.`);
+            correctPlacements++;
+            checkCompletion();
+        }
+
+        function onIncorrectDrop(draggable) {
+            draggable.classList.add('animate-shake');
+            speakText('Casi, intenta en otro lugar.');
+            setTimeout(() => draggable.classList.remove('animate-shake'), 300);
+        }
+        
+        let draggedItem = null;
+
+        function handleTouchStart(e) {
+            if (e.target.getAttribute('draggable') === 'false') return;
+            e.preventDefault();
+            draggedItem = e.target;
+            draggedItem.classList.add('dragging');
+
+            const clone = draggedItem.cloneNode(true);
+            clone.id = 'drag-clone';
+            clone.style.position = 'absolute';
+            clone.style.zIndex = '1000';
+            clone.style.pointerEvents = 'none';
+            document.body.appendChild(clone);
+            updateClonePosition(e.touches[0]);
+
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            document.addEventListener('touchend', handleTouchEnd);
+        }
+
+        function handleTouchMove(e) {
+            if (!draggedItem) return;
+            e.preventDefault();
+            updateClonePosition(e.touches[0]);
+
+            const touch = e.touches[0];
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+            document.querySelectorAll('.target-zone').forEach(t => t.classList.remove('drag-over'));
+            if(dropTarget && dropTarget.classList.contains('target-zone')) {
+                dropTarget.classList.add('drag-over');
+            }
+        }
+        
+        function updateClonePosition(touch) {
+            const clone = document.getElementById('drag-clone');
+            if (clone) {
+                 clone.style.left = touch.pageX - clone.offsetWidth / 2 + 'px';
+                 clone.style.top = touch.pageY - clone.offsetHeight / 2 + 'px';
+            }
+        }
+
+        function handleTouchEnd(e) {
+            const clone = document.getElementById('drag-clone');
+            if (clone) clone.remove();
+            
+            if (!draggedItem) return;
+            draggedItem.classList.remove('dragging');
+            document.querySelectorAll('.target-zone').forEach(t => t.classList.remove('drag-over'));
+
+            const touch = e.changedTouches[0];
+            const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+
+            if (dropTarget && dropTarget.classList.contains('target-zone') && draggedItem.dataset.target === dropTarget.id) {
+                onCorrectDrop(draggedItem, dropTarget);
+            } else {
+                onIncorrectDrop(draggedItem);
+            }
+            
+            draggedItem = null;
+            document.removeEventListener('touchmove', handleTouchMove);
+            document.removeEventListener('touchend', handleTouchEnd);
+        }
+
+        // --- Botón de Reinicio ---
+        resetButton.addEventListener('click', () => {
+            labelsContainer.innerHTML = initialLabelsHTML;
+            correctPlacements = 0;
+            completionMessage.classList.add('hidden');
+            completionMessage.classList.remove('flex', 'animate-celebrate');
+            document.querySelectorAll('.target-zone').forEach(t => {
+                t.classList.remove('fill-brand-green/50', 'pointer-events-none');
+                t.classList.add('animate-pulse-target');
+            });
+            setupDragAndDrop();
+            speakText('¡Vamos a jugar de nuevo!');
+        });
+
+        // Iniciar el juego
+        setupDragAndDrop();
+    });
+    </script>
+</body>
+</html>

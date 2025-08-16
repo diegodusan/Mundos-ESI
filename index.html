@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Aventura del Autodescubrimiento</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              'sans': ['Fredoka', 'sans-serif'],
+            },
+            colors: {
+              'brand-purple': '#6c5ce7', 'brand-pink': '#fd79a8', 'brand-blue': '#74b9ff',
+              'brand-green': '#00b894', 'brand-yellow': '#fdcb6e', 'brand-red': '#d63031',
+              'dark-bg': '#1e272e', 'dark-card': '#2d3436',
+              'light-bg': '#f0f4f8',
+            },
+            keyframes: {
+                puff: {
+                    '0%': { transform: 'scale(0.9)', opacity: '0' },
+                    '100%': { transform: 'scale(1)', opacity: '1' },
+                }
+            },
+            animation: {
+                'puff': 'puff 0.5s ease-out forwards',
+            }
+          }
+        }
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/4a9d7dd5a1.js" crossorigin="anonymous"></script>
+    
+    <style>
+        body { font-family: 'Fredoka', sans-serif; }
+    </style>
+</head>
+<body class="bg-light-bg text-gray-800 transition-colors duration-500 dark:bg-dark-bg dark:text-gray-200">
+
+    <div class="fixed top-5 right-5 z-50 flex flex-col gap-3">
+        <div id="theme-toggler" title="Cambiar Tema" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-sun text-brand-yellow text-xl hidden dark:inline"></i>
+            <i class="fas fa-moon text-brand-purple text-xl inline dark:hidden"></i>
+        </div>
+        <div id="audio-toggler" title="Activar/Desactivar Audio" class="w-12 h-12 bg-white dark:bg-dark-card rounded-full shadow-lg flex justify-center items-center cursor-pointer">
+            <i class="fas fa-volume-up text-brand-green text-xl"></i>
+            <i class="fas fa-volume-off text-brand-red text-xl"></i>
+        </div>
+    </div>
+
+    <main class="w-full min-h-screen grid grid-cols-1 lg:grid-cols-3">
+        <div id="stage" class="lg:col-span-2 bg-white dark:bg-dark-card flex flex-col items-center justify-center p-8 text-center transition-colors duration-500">
+            <div id="stage-content" class="w-full">
+                <div id="stage-icon" class="text-8xl md:text-9xl mb-6 transition-transform duration-500"></div>
+                <h1 id="stage-title" class="text-4xl md:text-6xl font-bold mb-4 transition-all duration-300"></h1>
+                <p id="stage-description" class="text-lg md:text-xl max-w-xl mx-auto mb-8 text-gray-600 dark:text-gray-300 min-h-[84px]"></p>
+                <a id="stage-link" href="#" class="inline-block px-8 py-4 font-bold text-xl rounded-full shadow-lg hover:scale-105 transform transition-all duration-300">
+                    ¡Entrar al Mundo!
+                </a>
+            </div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center p-6">
+            <h2 class="text-3xl font-bold mb-6 text-center">Elige tu Aventura</h2>
+            <nav id="worlds-menu" class="w-full max-w-sm flex flex-col gap-4">
+                <button class="world-button" data-title="El Templo de mi Cuerpo" data-description="Aprende los nombres de las partes del cuerpo y celebra lo único que eres." data-icon="fa-child" data-color="brand-green" data-link="mundos/1-cuerpo.html">
+                    <i class="fas fa-child w-8"></i><span>Mi Cuerpo</span>
+                </button>
+                <button class="world-button" data-title="El Volcán de las Emociones" data-description="Descubre qué son las emociones y aprende a expresarlas de forma saludable." data-icon="fa-brain" data-color="brand-red" data-link="mundos/2-emociones.html">
+                    <i class="fas fa-brain w-8"></i><span>Mis Emociones</span>
+                </button>
+                <button class="world-button" data-title="La Aldea de los Afectos" data-description="Construye diferentes tipos de familias y descubre que el amor es lo que importa." data-icon="fa-users" data-color="brand-pink" data-link="mundos/3-familias.html">
+                    <i class="fas fa-users w-8"></i><span>Mis Familias</span>
+                </button>
+                <button class="world-button" data-title="El Castillo del Respeto" data-description="Juega a tomar decisiones y aprende sobre el respeto y los límites personales." data-icon="fa-handshake" data-color="brand-blue" data-link="mundos/4-consentimiento.html">
+                    <i class="fas fa-handshake w-8"></i><span>El Respeto</span>
+                </button>
+                <button class="world-button" data-title="El Escudo Protector" data-description="Aprende a diferenciar secretos y a saber en quién confiar para mantenerte seguro/a." data-icon="fa-shield-alt" data-color="brand-yellow" data-link="mundos/5-seguridad.html">
+                    <i class="fas fa-shield-alt w-8"></i><span>Mi Seguridad</span>
+                </button>
+            </nav>
+        </div>
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- LÓGICA GLOBAL (Audio y Tema) ---
+        const audioToggler = document.getElementById('audio-toggler');
+        const themeToggler = document.getElementById('theme-toggler');
+        const htmlElement = document.documentElement;
+        let isAudioEnabled = localStorage.getItem('audioEnabled') !== 'false';
+
+        // ... (resto de la lógica global de audio y tema, es la misma que en los mundos) ...
+        const updateAudioToggler = () => {
+            audioToggler.querySelector('.fa-volume-up').style.display = isAudioEnabled ? 'inline-block' : 'none';
+            audioToggler.querySelector('.fa-volume-off').style.display = isAudioEnabled ? 'none' : 'inline-block';
+        };
+        const updateThemeToggler = () => {
+            const isDark = htmlElement.classList.contains('dark');
+            themeToggler.querySelector('.fa-sun').style.display = isDark ? 'inline-block' : 'none';
+            themeToggler.querySelector('.fa-moon').style.display = isDark ? 'none' : 'inline-block';
+        };
+        audioToggler.addEventListener('click', () => {
+            isAudioEnabled = !isAudioEnabled;
+            localStorage.setItem('audioEnabled', isAudioEnabled);
+            updateAudioToggler();
+            if (!isAudioEnabled) window.speechSynthesis.cancel();
+        });
+        themeToggler.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.setItem('theme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+            updateThemeToggler();
+        });
+        const applyPreferences = () => {
+            if (localStorage.getItem('theme') === 'dark') {
+                htmlElement.classList.add('dark');
+            } else {
+                htmlElement.classList.remove('dark');
+            }
+            updateThemeToggler();
+            updateAudioToggler();
+        };
+        applyPreferences();
+        function speakText(text, secondaryText = '') {
+            if (!isAudioEnabled || !text) return;
+            window.speechSynthesis.cancel();
+            const mainUtterance = new SpeechSynthesisUtterance(text);
+            mainUtterance.lang = 'es-ES';
+            mainUtterance.rate = 1.2;
+            window.speechSynthesis.speak(mainUtterance);
+
+            if(secondaryText) {
+                const secondaryUtterance = new SpeechSynthesisUtterance(secondaryText);
+                secondaryUtterance.lang = 'es-ES';
+                secondaryUtterance.rate = 1.2;
+                window.speechSynthesis.speak(secondaryUtterance);
+            }
+        }
+
+        // --- LÓGICA DEL MENÚ INTERACTIVO ---
+        const stageIcon = document.getElementById('stage-icon');
+        const stageTitle = document.getElementById('stage-title');
+        const stageDescription = document.getElementById('stage-description');
+        const stageLink = document.getElementById('stage-link');
+        const stageContent = document.getElementById('stage-content');
+        const worldButtons = document.querySelectorAll('.world-button');
+
+        // Mapa de colores para poder aplicarlos con JS
+        const colorMap = {
+            'brand-green': { text: 'text-brand-green', bg: 'bg-brand-green', ring: 'ring-brand-green' },
+            'brand-red': { text: 'text-brand-red', bg: 'bg-brand-red', ring: 'ring-brand-red' },
+            'brand-pink': { text: 'text-brand-pink', bg: 'bg-brand-pink', ring: 'ring-brand-pink' },
+            'brand-blue': { text: 'text-brand-blue', bg: 'bg-brand-blue', ring: 'ring-brand-blue' },
+            'brand-yellow': { text: 'text-brand-yellow', bg: 'bg-brand-yellow', ring: 'ring-brand-yellow' },
+        };
+
+        function updateStage(button) {
+            // Eliminar clases de color anteriores
+            Object.values(colorMap).forEach(color => {
+                stageIcon.classList.remove(color.text);
+                stageTitle.classList.remove(color.text);
+                stageLink.classList.remove(color.bg);
+            });
+            
+            // Extraer datos del botón
+            const { title, description, icon, color, link } = button.dataset;
+
+            // Animar el contenido
+            stageContent.classList.remove('animate-puff');
+            void stageContent.offsetWidth; // Trigger reflow
+            stageContent.classList.add('animate-puff');
+
+            // Actualizar contenido del escenario
+            stageIcon.innerHTML = `<i class="fas ${icon}"></i>`;
+            stageTitle.textContent = title;
+            stageDescription.textContent = description;
+            stageLink.href = link;
+
+            // Aplicar nuevos colores
+            const newColor = colorMap[color];
+            if (newColor) {
+                stageIcon.classList.add(newColor.text);
+                stageTitle.classList.add(newColor.text);
+                stageLink.classList.add(newColor.bg, 'text-white');
+            }
+
+            // Actualizar estado activo de los botones
+            worldButtons.forEach(btn => {
+                btn.classList.remove('active', 'ring-2', 'ring-offset-2', 'dark:ring-offset-dark-bg');
+                Object.values(colorMap).forEach(c => btn.classList.remove(c.ring));
+            });
+            button.classList.add('active', 'ring-2', 'ring-offset-2', 'dark:ring-offset-dark-bg', newColor.ring);
+            
+            speakText(title, description);
+        }
+
+        worldButtons.forEach(button => {
+            // Estilos base de los botones
+            button.className = 'world-button w-full p-4 flex items-center gap-4 text-xl font-bold rounded-lg shadow-md transition-all duration-300 transform hover:scale-105 bg-white dark:bg-dark-card';
+            
+            button.addEventListener('mouseenter', () => updateStage(button));
+            button.addEventListener('click', () => {
+                window.location.href = button.dataset.link;
+            });
+        });
+
+        // Cargar el primer mundo por defecto al iniciar
+        if (worldButtons.length > 0) {
+            updateStage(worldButtons[0]);
+        }
+    });
+    </script>
+</body>
+</html>
